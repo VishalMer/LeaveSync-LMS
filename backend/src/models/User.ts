@@ -8,6 +8,7 @@ export interface IUser extends Document {
   passwordHash: string;
   role: 'EMPLOYEE' | 'MANAGER' | 'HR';
   managerId?: mongoose.Types.ObjectId;
+  isActive: boolean;
   comparePassword(attempt: string): Promise<boolean>;
 }
 
@@ -21,7 +22,8 @@ const UserSchema: Schema = new Schema({
     enum: ['EMPLOYEE', 'MANAGER', 'HR'], 
     default: 'EMPLOYEE' 
   },
-  managerId: { type: Schema.Types.ObjectId, ref: 'User' } // Links to another user
+  managerId: { type: Schema.Types.ObjectId, ref: 'User' }, // Links to another user
+  isActive: { type: Boolean, default: true }
 }, { 
   timestamps: true // Automatically adds createdAt and updatedAt dates
 });
