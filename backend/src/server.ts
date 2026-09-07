@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import connectDB from './config/db';
+import authRoutes from './routes/authRoutes';
 
 // 1. Load environment variables from our .env file
 dotenv.config();
@@ -20,6 +21,8 @@ app.use(cors({
   origin: 'http://localhost:5173', // We will use this port for our Vite React frontend later
   credentials: true // Crucial: This allows cookies to be sent back and forth
 }));
+
+app.use('/api/auth', authRoutes);
 
 // 5. Create a basic health-check route to test the server
 app.get('/api/health', (req: Request, res: Response) => {
