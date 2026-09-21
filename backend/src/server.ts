@@ -1,9 +1,11 @@
-import express, { Request, Response } from 'express';
+import express, { Request, Response, NextFunction } from 'express';
 import dotenv from 'dotenv';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import connectDB from './config/db';
 import authRoutes from './routes/authRoutes';
+import leaveRoutes from './routes/leaveRoutes';
+import balanceRoutes from './routes/balanceRoutes';
 
 // 1. Load environment variables from our .env file
 dotenv.config();
@@ -18,15 +20,28 @@ const app = express();
 app.use(express.json()); // Allows us to parse JSON data in the request body
 app.use(cookieParser()); // Allows us to read the secure JWT cookies
 app.use(cors({
-  origin: 'http://localhost:5173', // We will use this port for our Vite React frontend later
-  credentials: true // Crucial: This allows cookies to be sent back and forth
+  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  credentials: true
 }));
 
 app.use('/api/auth', authRoutes);
+app.use('/api/leaves', leaveRoutes);
+app.use('/api/balances', balanceRoutes);
 
 // 5. Create a basic health-check route to test the server
 app.get('/api/health', (req: Request, res: Response) => {
   res.status(200).json({ message: 'LeaveSync API is up and running! 🟢' });
+});
+
+// 404 handler for unknown API routes
+app.use('/api/*', (req: Request, res: Response) => {
+  res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` });
+});
+
+// Global error handler
+app.use((err: Error, req: Request, res: Response, _next: NextFunction) => {
+  console.error('Unhandled error:', err.message);
+  res.status(500).json({ message: 'Internal server error' });
 });
 
 // 6. Define the port and start listening
