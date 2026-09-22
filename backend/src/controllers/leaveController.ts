@@ -3,13 +3,33 @@ import LeaveRequest from '../models/LeaveRequest';
 import LeaveBalance from '../models/LeaveBalance';
 import { AuthRequest } from '../middlewares/authMiddleware';
 
-// Helper: Calculate working days between two dates (excludes weekends)
-function calculateWorkingDays(startDate: Date, endDate: Date): number {
+import Holiday from '../models/Holiday';
+
+// Helper: Calculate working days between two dates (excludes weekends and holidays)
+async function calculateWorkingDays(startDate: Date, endDate: Date): Promise<number> {
+  // Strip time for accurate boundary checks
+  const start = new Date(startDate);
+  start.setUTCHours(0, 0, 0, 0);
+  const end = new Date(endDate);
+  end.setUTCHours(23, 59, 59, 999);
+
+  const holidays = await Holiday.find({
+    date: { $gte: start, $lte: end }
+  });
+  const holidayDates = holidays.map(h => {
+    const d = new Date(h.date);
+    return d.toISOString().split('T')[0];
+  });
+
   let count = 0;
   const current = new Date(startDate);
-  while (current <= endDate) {
+  current.setUTCHours(0, 0, 0, 0);
+  
+  while (current <= end) {
     const dayOfWeek = current.getDay();
-    if (dayOfWeek !== 0 && dayOfWeek !== 6) {
+    const dateString = current.toISOString().split('T')[0];
+    
+    if (dayOfWeek !== 0 && dayOfWeek !== 6 && !holidayDates.includes(dateString)) {
       count++;
     }
     current.setDate(current.getDate() + 1);
@@ -37,7 +57,7 @@ export const submitLeaveRequest = async (req: AuthRequest, res: Response): Promi
       return;
     }
 
-    const daysRequested = calculateWorkingDays(start, end);
+    const daysRequested = await calculateWorkingDays(start, end);
 
     if (daysRequested === 0) {
       res.status(400).json({ message: 'Selected dates fall on weekends. Please choose working days.' });
@@ -166,7 +186,7 @@ export const updateLeaveStatus = async (req: AuthRequest, res: Response): Promis
     leaveReq.status = status;
 
     if (status === 'APPROVED') {
-      const daysRequested = calculateWorkingDays(leaveReq.startDate, leaveReq.endDate);
+      const daysRequested = await calculateWorkingDays(leaveReq.startDate, leaveReq.endDate);
 
       const balance = await LeaveBalance.findOne({ userId: leaveReq.userId, leaveType: leaveReq.leaveType });
       if (balance) {

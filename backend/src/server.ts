@@ -24,9 +24,14 @@ app.use(cors({
   credentials: true
 }));
 
+import holidayRoutes from './routes/holidayRoutes';
+import employeeRoutes from './routes/employeeRoutes';
+
 app.use('/api/auth', authRoutes);
 app.use('/api/leaves', leaveRoutes);
 app.use('/api/balances', balanceRoutes);
+app.use('/api/holidays', holidayRoutes);
+app.use('/api/employees', employeeRoutes);
 
 // 5. Create a basic health-check route to test the server
 app.get('/api/health', (req: Request, res: Response) => {
@@ -34,7 +39,7 @@ app.get('/api/health', (req: Request, res: Response) => {
 });
 
 // 404 handler for unknown API routes
-app.use('/api/*', (req: Request, res: Response) => {
+app.use('/api', (req: Request, res: Response) => {
   res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` });
 });
 

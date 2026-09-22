@@ -31,6 +31,18 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
     iconName: 'Building2',
     roles: ['HR'],
   },
+  {
+    label: 'Directory',
+    path: '/directory',
+    iconName: 'Users',
+    roles: ['EMPLOYEE', 'MANAGER', 'HR'],
+  },
+  {
+    label: 'Holidays',
+    path: '/holidays',
+    iconName: 'Palmtree',
+    roles: ['EMPLOYEE', 'MANAGER', 'HR'],
+  },
 ];
 
 export const PAGE_TITLES: Record<string, string> = {
@@ -38,4 +50,6 @@ export const PAGE_TITLES: Record<string, string> = {
   '/my-leaves': 'My Leaves',
   '/approvals': 'Approvals',
   '/company-log': 'Company Log',
+  '/directory': 'Employee Directory',
+  '/holidays': 'Company Holidays',
 };

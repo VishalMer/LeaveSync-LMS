@@ -7,6 +7,8 @@ import { Dashboard } from './pages/Dashboard';
 import { MyLeaves } from './pages/MyLeaves';
 import { Approvals } from './pages/Approvals';
 import { CompanyLog } from './pages/CompanyLog';
+import { Directory } from './pages/Directory';
+import { Holidays } from './pages/Holidays';
 import { NotFound } from './pages/NotFound';
 
 export default function App() {
@@ -23,6 +25,8 @@ export default function App() {
         >
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/my-leaves" element={<MyLeaves />} />
+          <Route path="/directory" element={<Directory />} />
+          <Route path="/holidays" element={<Holidays />} />
           <Route
             path="/approvals"
             element={

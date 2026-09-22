@@ -40,10 +40,17 @@ export interface LeaveBalance {
   available: number;
 }
 
+export interface Holiday {
+  _id: string;
+  name: string;
+  date: string;
+  type: 'NATIONAL' | 'COMPANY' | 'OPTIONAL';
+}
+
 export interface NavigationItem {
   label: string;
   path: string;
-  iconName: 'LayoutDashboard' | 'CalendarDays' | 'ClipboardCheck' | 'Building2';
+  iconName: 'LayoutDashboard' | 'CalendarDays' | 'ClipboardCheck' | 'Building2' | 'Palmtree' | 'Users';
   roles: UserRole[];
 }
 
