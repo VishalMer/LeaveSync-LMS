@@ -4,12 +4,14 @@ import { useAuth } from '../context/AuthContext';
 import { MobileDrawer } from '../components/layout/MobileDrawer';
 import { Navbar } from '../components/layout/Navbar';
 import { Sidebar } from '../components/layout/Sidebar';
+import { cn } from '../utils/format';
 
 export function MainLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   if (!user) {
     return null;
@@ -22,8 +24,13 @@ export function MainLayout() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <aside className="fixed inset-y-0 left-0 hidden w-[260px] border-r border-slate-200 lg:block">
-        <Sidebar role={user.role} />
+      <aside
+        className={cn(
+          'fixed inset-y-0 left-0 z-20 hidden border-r border-slate-200 bg-white transition-[width] duration-200 ease-in-out lg:block',
+          isSidebarOpen ? 'w-[260px]' : 'w-[72px]',
+        )}
+      >
+        <Sidebar role={user.role} isCollapsed={!isSidebarOpen} />
       </aside>
 
       <MobileDrawer
@@ -32,11 +39,18 @@ export function MainLayout() {
         onClose={() => setIsDrawerOpen(false)}
       />
 
-      <div className="lg:pl-[260px]">
+      <div
+        className={cn(
+          'transition-[padding] duration-200 ease-in-out',
+          isSidebarOpen ? 'lg:pl-[260px]' : 'lg:pl-[72px]',
+        )}
+      >
         <Navbar
           user={user}
           pathname={location.pathname}
+          isSidebarOpen={isSidebarOpen}
           onMenuClick={() => setIsDrawerOpen(true)}
+          onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
           onLogout={() => {
             void handleLogout();
           }}

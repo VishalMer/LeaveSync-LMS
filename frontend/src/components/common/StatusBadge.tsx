@@ -18,9 +18,24 @@ export function StatusBadge({ status }: StatusBadgeProps) {
 
 export interface RoleBadgeProps {
   role: UserRole;
+  className?: string;
 }
 
-export function RoleBadge({ role }: RoleBadgeProps) {
+export function RoleBadge({ role, className }: RoleBadgeProps) {
   const variant = role === 'HR' ? 'blue' : role === 'MANAGER' ? 'indigo' : 'neutral';
-  return <Badge variant={variant}>{formatRoleLabel(role)}</Badge>;
+  const ringClass =
+    role === 'HR'
+      ? 'ring-blue-200/80'
+      : role === 'MANAGER'
+        ? 'ring-indigo-200/80'
+        : 'ring-slate-200/80';
+
+  return (
+    <Badge
+      variant={variant}
+      className={`rounded-full px-2.5 py-0.5 ring-1 ring-inset ${ringClass}${className ? ` ${className}` : ''}`}
+    >
+      {formatRoleLabel(role)}
+    </Badge>
+  );
 }
