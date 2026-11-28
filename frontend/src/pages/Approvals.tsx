@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Check, X, ClipboardCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { leaveService } from '../services/leaveService';
@@ -10,9 +11,10 @@ import { EmptyState } from '../components/common/EmptyState';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { Button } from '../components/common/Button';
 import { DataTable } from '../components/tables/DataTable';
-import { ConfirmModal } from '../components/modals/ConfirmModal';
+import { ReviewLeaveModal } from '../components/modals/ReviewLeaveModal';
 
 export function Approvals() {
+  const navigate = useNavigate();
   const [approvals, setApprovals] = useState<LeaveRequest[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   
@@ -43,12 +45,12 @@ export function Approvals() {
     fetchApprovals();
   }, []);
 
-  const handleAction = async () => {
+  const handleAction = async (reviewComment: string) => {
     if (!confirmModal.leave) return;
     try {
       setIsSubmitting(true);
       const status: LeaveStatus = confirmModal.type === 'Approve' ? 'APPROVED' : 'REJECTED';
-      await leaveService.updateLeaveStatus(confirmModal.leave._id, status);
+      await leaveService.updateLeaveStatus(confirmModal.leave._id, status, reviewComment);
       toast.success(`Leave request ${confirmModal.type.toLowerCase()}d successfully`);
       setConfirmModal({ isOpen: false, type: 'Approve', leave: null });
       fetchApprovals();
@@ -107,7 +109,10 @@ export function Approvals() {
             size="sm"
             variant="outline"
             className="text-green-600 border-green-200 hover:bg-green-50"
-            onClick={() => setConfirmModal({ isOpen: true, type: 'Approve', leave: row })}
+            onClick={(e) => {
+              e.stopPropagation();
+              setConfirmModal({ isOpen: true, type: 'Approve', leave: row });
+            }}
           >
             <Check className="h-4 w-4" />
           </Button>
@@ -115,7 +120,10 @@ export function Approvals() {
             size="sm"
             variant="outline"
             className="text-red-600 border-red-200 hover:bg-red-50"
-            onClick={() => setConfirmModal({ isOpen: true, type: 'Reject', leave: row })}
+            onClick={(e) => {
+              e.stopPropagation();
+              setConfirmModal({ isOpen: true, type: 'Reject', leave: row });
+            }}
           >
             <X className="h-4 w-4" />
           </Button>
@@ -159,18 +167,24 @@ export function Approvals() {
             columns={columns}
             data={approvals}
             getRowId={(row) => row._id}
+            onRowClick={(row) => navigate(`/leaves/${row._id}`)}
           />
         )}
       </div>
 
-      <ConfirmModal
+      <ReviewLeaveModal
         isOpen={confirmModal.isOpen}
-        title={`${confirmModal.type} Request`}
-        message={`${confirmModal.type} this leave request from ${confirmModal.leave ? getEmployeeName(confirmModal.leave.userId) : 'this employee'}?`}
-        confirmLabel={confirmModal.type}
-        variant={confirmModal.type === 'Approve' ? 'primary' : 'danger'}
+        action={confirmModal.type}
+        employeeName={confirmModal.leave ? getEmployeeName(confirmModal.leave.userId) : 'this employee'}
+        leaveSummary={
+          confirmModal.leave
+            ? `${formatLeaveType(confirmModal.leave.leaveType)} · ${formatDate(confirmModal.leave.startDate)} – ${formatDate(confirmModal.leave.endDate)}`
+            : undefined
+        }
         isLoading={isSubmitting}
-        onConfirm={handleAction}
+        onConfirm={(comment) => {
+          void handleAction(comment);
+        }}
         onClose={() => setConfirmModal({ ...confirmModal, isOpen: false })}
       />
     </div>

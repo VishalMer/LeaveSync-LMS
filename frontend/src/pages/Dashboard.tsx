@@ -194,6 +194,7 @@ export function Dashboard() {
             columns={columns}
             data={recentLeaves}
             getRowId={(row) => row._id}
+            onRowClick={(row) => navigate(`/leaves/${row._id}`)}
             emptyTitle="No recent requests"
             emptyDescription="You haven't applied for any leaves recently."
           />

@@ -11,7 +11,7 @@ export interface User {
   name: string;
   email: string;
   role: UserRole;
-  managerId?: string;
+  managerId?: string | null | { _id: string; name: string; email: string };
   isActive?: boolean;
 }
 
@@ -24,11 +24,33 @@ export interface Leave {
   status: LeaveStatus;
 }
 
+export interface PopulatedUserSummary {
+  _id: string;
+  name: string;
+  email: string;
+  role?: UserRole;
+}
+
 export interface LeaveRequest extends Leave {
-  userId: string | { _id: string; name: string; email: string };
-  managerId?: string;
+  userId: string | PopulatedUserSummary;
+  managerId?: string | PopulatedUserSummary | null;
   appliedAt: string;
+  reviewedBy?: string | PopulatedUserSummary | null;
+  reviewedAt?: string;
+  reviewComment?: string;
+  createdAt?: string;
+  updatedAt?: string;
   employeeName?: string;
+}
+
+export interface LeaveRequestDetailResponse {
+  data: LeaveRequest;
+  meta: {
+    workingDays: number;
+    calendarDays: number;
+    holidaysInRange: Holiday[];
+    balance: LeaveBalance | null;
+  };
 }
 
 export interface LeaveBalance {

@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Building2, Users, Check, X, Clock } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Building2, Users, Check, X, Clock, MessageSquare } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { leaveService } from '../services/leaveService';
 import { balanceService } from '../services/balanceService';
@@ -15,6 +16,7 @@ import { Input } from '../components/forms/Input';
 import { Select } from '../components/forms/Select';
 
 export function CompanyLog() {
+  const navigate = useNavigate();
   const [leaves, setLeaves] = useState<LeaveRequest[]>([]);
   const [balances, setBalances] = useState<LeaveBalance[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -125,7 +127,26 @@ export function CompanyLog() {
     {
       id: 'status',
       header: 'Status',
-      render: (row) => <StatusBadge status={row.status} />,
+      render: (row) => (
+        <div className="inline-flex items-center gap-1.5">
+          <StatusBadge status={row.status} />
+          {row.reviewComment && (
+            <span title={row.reviewComment} className="text-slate-400">
+              <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
+          )}
+        </div>
+      ),
+    },
+    {
+      id: 'reviewedBy',
+      header: 'Reviewed By',
+      render: (row) => {
+        if (!row.reviewedBy || typeof row.reviewedBy !== 'object') {
+          return <span className="text-slate-400">—</span>;
+        }
+        return <span className="text-slate-700">{row.reviewedBy.name}</span>;
+      },
     },
     {
       id: 'appliedOn',
@@ -199,6 +220,7 @@ export function CompanyLog() {
             columns={leaveColumns}
             data={filteredLeaves}
             getRowId={(row) => row._id}
+            onRowClick={(row) => navigate(`/leaves/${row._id}`)}
             emptyTitle="No leaves found"
             emptyDescription="Adjust your filters or wait for new requests."
           />

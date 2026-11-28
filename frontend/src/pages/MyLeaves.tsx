@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Umbrella, Heart, Briefcase, Trash2, Plus } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Umbrella, Heart, Briefcase, Trash2, Plus, MessageSquare } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { balanceService } from '../services/balanceService';
 import { leaveService } from '../services/leaveService';
@@ -16,6 +17,7 @@ import { Button } from '../components/common/Button';
 import { ApplyLeaveModal } from '../components/forms/ApplyLeaveModal';
 
 export function MyLeaves() {
+  const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(true);
   const [balances, setBalances] = useState<LeaveBalance[]>([]);
   const [leaves, setLeaves] = useState<LeaveRequest[]>([]);
@@ -97,7 +99,16 @@ export function MyLeaves() {
     {
       id: 'status',
       header: 'Status',
-      render: (row) => <StatusBadge status={row.status} />
+      render: (row) => (
+        <div className="inline-flex items-center gap-1.5">
+          <StatusBadge status={row.status} />
+          {row.reviewComment && (
+            <span title={row.reviewComment} className="text-slate-400">
+              <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
+          )}
+        </div>
+      )
     },
     {
       id: 'reason',
@@ -115,7 +126,10 @@ export function MyLeaves() {
         <Button 
           variant="danger" 
           size="sm" 
-          onClick={() => setCancelLeaveId(row._id)}
+          onClick={(e) => {
+            e.stopPropagation();
+            setCancelLeaveId(row._id);
+          }}
           title="Cancel Leave"
         >
           <Trash2 className="w-4 h-4" />
@@ -185,6 +199,7 @@ export function MyLeaves() {
             columns={columns}
             data={leaves}
             getRowId={(row) => row._id}
+            onRowClick={(row) => navigate(`/leaves/${row._id}`)}
             emptyTitle="No leaves found"
             emptyDescription="You haven't applied for any leaves yet."
           />

@@ -21,7 +21,9 @@ export function Navbar({
   onToggleSidebar,
   onLogout,
 }: NavbarProps) {
-  const pageTitle = PAGE_TITLES[pathname] ?? 'LeaveSync';
+  const pageTitle = pathname.startsWith('/leaves/')
+    ? 'Leave Details'
+    : (PAGE_TITLES[pathname] ?? 'LeaveSync');
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur-md sm:px-6">
